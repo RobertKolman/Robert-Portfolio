@@ -12,10 +12,6 @@ function json(data, status, extra = {}) {
   });
 }
 
-export function countryLanguage(request) {
-  return request.cf?.country === 'CZ' ? 'cs' : 'en';
-}
-
 async function readJson(request) {
   if (!request.body || Number(request.headers.get('Content-Length')) > MAX_BODY_BYTES) throw new Error('validation');
   const reader = request.body.getReader();
@@ -54,19 +50,39 @@ export function validateInquiry(input) {
   return values;
 }
 
+function emailFailure(code, providerStatus) {
+  // Log only known diagnostic codes, never keys, addresses, or message bodies.
+  console.error(JSON.stringify({event:'inquiry_email_failed',code,...(providerStatus?{providerStatus}:{})}));
+  return json({error:code==='email_rate_limit'?'rate_limit':'unavailable',code},code==='email_rate_limit'?429:503);
+}
+
+export function providerFailureCode(status, result) {
+  const message = typeof result?.message === 'string' ? result.message : '';
+  if (status===429) return 'email_rate_limit';
+  if (/domain.*not verified/i.test(message)) return 'email_sender_unverified';
+  if (/only send testing emails/i.test(message)) return 'email_test_recipient_restricted';
+  if (status===401 || /api key.*(?:invalid|not active|suspended)/i.test(message)) return 'email_auth_failed';
+  if (status===403) return 'email_permission_denied';
+  if (status===400 || status===422) return 'email_request_rejected';
+  return 'email_provider_unavailable';
+}
+
 async function receiveInquiry(request, env) {
   if (request.headers.get('Origin') !== new URL(request.url).origin) return json({error:'forbidden'},403);
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') || '')) return json({error:'validation'},400);
   let values;
   try { values = validateInquiry(await readJson(request)); } catch { return json({error:'validation'},400); }
   if (!values) return json({error:'validation'},400);
-  if (!env.RESEND_API_KEY || !env.CONTACT_FROM) return json({error:'unavailable'},503);
+  const apiKey = env.RESEND_API_KEY?.trim();
+  const sender = env.CONTACT_FROM?.trim();
+  if (!apiKey) return emailFailure('email_api_key_missing');
+  if (!sender) return emailFailure('email_sender_missing');
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method:'POST',
-      headers:{'Authorization':`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'},
+      headers:{'Authorization':`Bearer ${apiKey}`,'Content-Type':'application/json'},
       body:JSON.stringify({
-        from:env.CONTACT_FROM,
+        from:sender,
         to:['KolmanRobert@seznam.cz'],
         reply_to:values.email,
         subject:`Poptávka z portfolia: ${values.name}`,
@@ -74,10 +90,13 @@ async function receiveInquiry(request, env) {
       }),
       signal:AbortSignal.timeout(10000),
     });
-    const result = await response.json();
-    if (!response.ok || !result.id) return json({error:response.status===429?'rate_limit':'unavailable'},response.status===429?429:503);
+    const result = await response.json().catch(()=>null);
+    if (!response.ok) return emailFailure(providerFailureCode(response.status,result),response.status);
+    if (!result?.id) return emailFailure('email_invalid_response',response.status);
     return json({ok:true,id:result.id},200);
-  } catch { return json({error:'unavailable'},503); }
+  } catch (error) {
+    return emailFailure(['TimeoutError','AbortError'].includes(error?.name)?'email_timeout':'email_network_error');
+  }
 }
 
 export function createWorker(assets) {
@@ -94,10 +113,7 @@ export function createWorker(assets) {
       const headers = {...securityHeaders, 'Content-Type': asset.type};
       let body = asset.body;
       if (path === '/' || path === '/index.html') {
-        const language = countryLanguage(request);
-        body = body.replace('<html lang="en">', `<html lang="${language}">`);
         headers['Cache-Control'] = 'private, no-store';
-        headers['Content-Language'] = language;
       } else {
         headers['Cache-Control'] = path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
       }

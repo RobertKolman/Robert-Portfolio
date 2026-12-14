@@ -20,3 +20,26 @@ test('invalid and honeypot submissions never call email provider',async(t)=>{
  for(const data of [{...payload,consent:false},{...payload,website:'spam'},{...payload,email:'invalid'}])assert.equal((await createWorker({}).fetch(request(data),env)).status,400);
  assert.equal(mock.mock.callCount(),0);
 });
+test('diagnostics distinguish configuration, auth, domain and provider failures without leaking secrets',async(t)=>{
+ const logs=[];
+ t.mock.method(console,'error',value=>logs.push(value));
+ const worker=createWorker({});
+ assert.equal((await (await worker.fetch(request(),{})).json()).code,'email_api_key_missing');
+ assert.equal((await (await worker.fetch(request(),{RESEND_API_KEY:'test-key'})).json()).code,'email_sender_missing');
+ let providerResponse;
+ t.mock.method(globalThis,'fetch',async()=>providerResponse);
+ for(const [status,message,code] of [
+  [401,'API key is invalid','email_auth_failed'],
+  [403,'The example.com domain is not verified.','email_sender_unverified'],
+  [403,'You can only send testing emails to your own email address.','email_test_recipient_restricted'],
+  [403,'Access token is missing required scopes.','email_permission_denied'],
+  [429,'Too many requests','email_rate_limit'],
+  [500,'Provider internal error','email_provider_unavailable'],
+ ]) {
+  providerResponse=Response.json({message},{status});
+  const result=await worker.fetch(request(),env);
+  assert.equal((await result.json()).code,code);
+ }
+ const output=logs.join(' ');
+ for(const sensitive of ['test-key',payload.email,payload.name,payload.message,'example.com']) assert.ok(!output.includes(sensitive));
+});

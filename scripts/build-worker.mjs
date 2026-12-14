@@ -15,4 +15,4 @@ await mkdir('dist/.openai',{recursive:true});
 const worker=await readFile('worker/index.js','utf8');
 await writeFile('dist/server/index.js',worker+'\nconst assets='+JSON.stringify(assets)+';\nexport default createWorker(assets);\n');
 await copyFile('.openai/hosting.json','dist/.openai/hosting.json');
-console.log('Built country-aware Worker with bundled React assets.');
+console.log('Built Worker with bundled React assets.');

@@ -36,7 +36,7 @@ const server = createServer(async (req, res) => {
       headers: req.headers,
       ...(!['GET', 'HEAD'].includes(req.method) ? {body: Readable.toWeb(req), duplex: 'half'} : {}),
     });
-    // Render does not supply Cloudflare country metadata: unknown defaults to English.
+    // Language selection runs in the browser, independent of hosting and location.
     // Do not trust caller-supplied Cloudflare or ChatGPT identity headers.
     request.headers.delete('CF-Connecting-IP');
     request.headers.delete('oai-authenticated-user-id');

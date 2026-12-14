@@ -11,7 +11,9 @@ POST /api/inquiries validates the form and forwards it through Resend to KolmanR
 Set RESEND_API_KEY and CONTACT_FROM as server secrets. CONTACT_FROM must be a sender permitted by Resend, normally on a verified domain you own. Never put secrets in Vite variables or source. Without configuration the form reports failure and offers the direct email link. Honeypot and validation are present; provider limits apply. Dedicated public anti-abuse protection should be configured before opening a heavily trafficked endpoint.
 
 ## Render
-Dockerfile and render.yaml define a free web service with no persistent disk. Import this folder as the repository root, configure the two required environment values, and deploy. PUBLIC_ORIGIN must be set to the canonical HTTPS origin when using a custom domain; otherwise RENDER_EXTERNAL_URL is used. Render has no Cloudflare geolocation: initial language is English, and a manual language choice persists.
+Dockerfile and render.yaml define a free web service with no persistent disk. Import this folder as the repository root, configure the two required environment values, and deploy. PUBLIC_ORIGIN must be set to the canonical HTTPS origin when using a custom domain; otherwise RENDER_EXTERNAL_URL is used.
+
+Language defaults to Czech. The browser's primary preferred language (`navigator.languages[0]`, falling back to `navigator.language`) selects Czech for `cs` and `sk`, and English for other languages. Missing language information falls back to Czech. OS language is used only insofar as the browser exposes it. An explicit flag selection persists and takes priority. Location and IP country do not affect language.
 
 The former db/ and drizzle/ files are unused historical scaffolding; no migrations run. Local preview test records from the earlier version are ignored in .dev-data and are never included in deployment.
 

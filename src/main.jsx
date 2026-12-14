@@ -46,7 +46,7 @@ function App() {
     <a className="skip-link" href="#main">{t('Přeskočit na obsah', 'Skip to content')}</a>
     <div className="scroll-progress" style={{transform:`scaleX(${progress})`}} aria-hidden="true"/>
     <header className="site-header">
-      <a className="wordmark" href="#home" onClick={navigate} aria-label="Robert Kolman">kr<span>_</span></a>
+      <a className="wordmark" href="#home" onClick={navigate} aria-label="Robert Kolman">Kolman<span>_</span>Robert</a>
       <nav className={`desktop-nav ${menu?'is-open':''}`} id="main-navigation" aria-label={t('Hlavní navigace','Main navigation')}>
         {[["expertise",t('Co dělám','Expertise')],["playground",'Playground'],["about",t('O mně','About')],["experience",t('Zkušenosti','Experience')]].map(([id,label])=><a key={id} href={'#'+id} className={active===id?'active':''} onClick={navigate}>{label}</a>)}
       </nav>
@@ -120,7 +120,7 @@ function OrbitalScene({t}) {
   function reset(){scene.current?.style.setProperty('--tilt-x','0deg');scene.current?.style.setProperty('--tilt-y','0deg');}
   return <div ref={scene} className="orbital-scene" onPointerMove={move} onPointerLeave={reset} style={{'--spin':`${rotation}deg`}}>
     <div className="scene-grid" aria-hidden="true"/><span className="coordinate coordinate-top">49° N / 18° E</span><span className="coordinate coordinate-bottom">const possibilities = Infinity;</span>
-    <div className="orbital-assembly" aria-hidden="true"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="orbit orbit-c"/><div className="orbital-glow"/><div className="orbital-core"><span>kr<span>_</span></span></div><div className="orbit-node"/></div>
+    <div className="orbital-assembly" aria-hidden="true"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="orbit orbit-c"/><div className="orbital-glow"/><div className="orbital-core"><span>Kolman<span>_</span>Robert</span></div><div className="orbit-node"/></div>
     <span className="orbit-label orbit-label-top"><span>&lt;/&gt;</span> {t('nápad.begin()','idea.begin()')}</span><span className="orbit-label orbit-label-bottom"><Icon name="check"/> {t('detail matters','detail matters')}</span>
     <button className="orbit-play" type="button" onClick={()=>setRotation(rotation+90)} aria-label={t('Otočit interaktivní objekt','Rotate the interactive object')}><span aria-hidden="true">✳</span> {t('Trochu si pohrát','A little twist')}</button>
   </div>;

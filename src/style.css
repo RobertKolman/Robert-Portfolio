@@ -105,6 +105,7 @@ button, a, input, textarea, select, summary { touch-action: manipulation; }
 .orbit-b { transform: rotate(35deg) rotateY(57deg); border-color: #c7ff757a; animation: orbit-b 32s linear infinite; }
 .orbit-c { transform: rotate(90deg) rotateY(57deg); border-color: #c7ff7529; animation: orbit-c 36s linear infinite; }
 .orbital-core { position: absolute; inset: 32%; border-radius: 50%; display: grid; place-items: center; font-size: clamp(52px, 7vw, 95px); letter-spacing: -.1em; padding-right: .08em; font-weight: 500; color: var(--accent); text-shadow: 0 0 45px #c7ff751f; background: radial-gradient(circle at 35% 35%, #303b23 0%, #191f15 45%, #10110e 78%); box-shadow: inset 1px 1px 1px #ffffff18, 0 35px 70px #00000055; }
+.orbital-core>span { position: absolute; }
 .orbit-node { position: absolute; width: 16px; height: 16px; background: var(--accent); top: 22%; left: 16%; border-radius: 50%; box-shadow: 0 0 35px #c7ff7530; }
 .orbit-node:nth-of-type(even) { top: auto; left: auto; right: 17%; bottom: 20%; width: 9px; height: 9px; }
 .orbit-label { position: absolute; display: flex; align-items: center; gap: 8px; padding: 10px 13px; background: #1b2017e6; border: 1px solid #c7ff7526; border-radius: 8px; font-family: 'Courier New', monospace; color: #c5cbbd; font-size: 12px; box-shadow: 0 6px 20px #0003; transform: rotate(-5deg); backdrop-filter: blur(8px); }
