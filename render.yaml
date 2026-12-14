@@ -6,6 +6,8 @@ services:
     region: frankfurt
     healthCheckPath: /healthz
     envVars:
+      - key: PUBLIC_ORIGIN
+        value: https://kolmanrobert.cz
       - key: RESEND_API_KEY
         sync: false
       - key: CONTACT_FROM

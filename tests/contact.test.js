@@ -4,6 +4,20 @@ import {createWorker} from '../worker/index.js';
 const payload={name:'Test User',email:'test@example.com',service:'web',budget:'discuss',message:'Testovací zpráva pro portfolio.',consent:true,website:''};
 const request=(data=payload)=>new Request('https://portfolio.example/api/inquiries',{method:'POST',headers:{Origin:'https://portfolio.example','Content-Type':'application/json'},body:JSON.stringify(data)});
 const env={RESEND_API_KEY:'test-key',CONTACT_FROM:'Portfolio <contact@example.com>'};
+test('custom-domain origin is allowed and foreign or missing origins are rejected',async(t)=>{
+ const send=t.mock.method(globalThis,'fetch',async()=>Response.json({id:'custom-domain-test'}));
+ const worker=createWorker({});
+ const customRequest=origin=>new Request('https://kolmanrobert.cz/api/inquiries',{
+  method:'POST',headers:{'Content-Type':'application/json',...(origin?{Origin:origin}:{})},body:JSON.stringify(payload)
+ });
+ assert.equal((await worker.fetch(customRequest('https://kolmanrobert.cz'),env)).status,200);
+ for(const origin of ['https://unrelated.example','https://kolmanrobert.cz.attacker.example','http://kolmanrobert.cz',undefined]) {
+  const response=await worker.fetch(customRequest(origin),env);
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,'forbidden');
+ }
+ assert.equal(send.mock.callCount(),1);
+});
 test('email goes only to owner with visitor reply-to; no database required',async(t)=>{
  let sent;
  t.mock.method(globalThis,'fetch',async(url,options)=>{assert.equal(url,'https://api.resend.com/emails');sent=JSON.parse(options.body);return Response.json({id:'email-test'});});
