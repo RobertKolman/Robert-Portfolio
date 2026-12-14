@@ -1,0 +1,23 @@
+{
+  "name": "robert-kolman-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --outDir dist/client && node scripts/build-worker.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test",
+    "db:generate": "drizzle-kit generate --dialect sqlite --schema ./db/schema.ts --out ./drizzle",
+    "preview:full": "node scripts/dev-worker.mjs --port 4173"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.11",
+    "vite": "^6.0.0"
+  }
+}
