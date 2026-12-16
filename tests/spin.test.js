@@ -54,6 +54,21 @@ test('both edges of the 12 degree target count when the text is visible', () => 
   }
 });
 
+test('only a valid stop showing 0° and 100% earns the celebration', () => {
+  for (const direction of [-1, 1]) {
+    const near = spinFrame(2 + direction / 360);
+    assert.equal(near.hit, true);
+    assert.equal(near.angleError, 1);
+    assert.equal(near.score, 99);
+    const perfect = spinFrame(2 + direction * 0.4 / 360);
+    assert.equal(perfect.angleError, 0);
+    assert.equal(perfect.opacityPercent, 100);
+    assert.equal(perfect.score, 100);
+  }
+  assert.equal(spinFrame(0).score, 0);
+  assert.equal(spinFrame(1).score, 50);
+});
+
 test('stops equally far before and after the target get the same result', () => {
   for (const offset of [0.02, 0.05, 0.25]) {
     const before = spinFrame(2 - offset);

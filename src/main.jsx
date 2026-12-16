@@ -123,6 +123,27 @@ function App() {
   </>;
 }
 
+function SpinCelebration() {
+  return <div className="spin-celebration" aria-hidden="true">
+    <div className="win-burst">
+      {Array.from({length: 48}, (_, i) => <i key={i} style={{
+        rotate: (i * 7.5 + 3.75) + 'deg',
+        '--radius': (43 + (i * 7) % 10) + 'cqi',
+        animationDelay: ((i * 137) % 560) + 'ms'
+      }}/>)}
+    </div>
+    <svg className="win-trophy" viewBox="0 0 96 52" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M33 5h30v8c0 12-6 19-15 19S33 25 33 13Z" fill="currentColor" fillOpacity=".14"/>
+      <path d="M33 9h-8q0 14 11 15M63 9h8q0 14-11 15M48 32v8m-9 5h18l-3-5H42Z"/>
+      <path d="m48 10 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="currentColor" stroke="none"/>
+      {[1,-1].map(side => <g key={side} transform={side === 1 ? undefined : 'translate(96 0) scale(-1 1)'} strokeWidth="1.6">
+        <path d="M33 45Q10 38 11 15M12 25 5 18m10 15-10-5m18 12-12-2m4-6 3-10m4 17 2-9m7 14-1-8"/>
+      </g>)}
+    </svg>
+    <div className="win-points">100<span>/</span>100</div>
+  </div>;
+}
+
 function OrbitalScene({t}) {
   const scene = useRef(null);
   const opacityReadout = useRef(null);
@@ -160,9 +181,11 @@ function OrbitalScene({t}) {
     setPlaying(true);
     draw(0);
     const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 5000 : 2800;
-    const start = performance.now();
+    // Align the target with a display frame at common refresh rates.
+    let start;
     function animate(now) {
-      draw(Math.max(0, now - start) / duration);
+      start ??= now;
+      draw((now - start) / duration);
       animation.current = requestAnimationFrame(animate);
     }
     animation.current = requestAnimationFrame(animate);
@@ -180,7 +203,9 @@ function OrbitalScene({t}) {
   }
 
   const prompt = t('Tref 0° při plné viditelnosti textu.', 'Aim for 0° and full opacity.');
-  const verdict = result?.early ? t('Příliš brzy', 'Too soon') :
+  const perfect = result?.score === 100;
+  const verdict = perfect ? t('Dokonalá trefa!', 'Perfect timing!') :
+    result?.early ? t('Příliš brzy', 'Too soon') :
     result?.hit ? t('Trefa!', 'Spot on!') :
     result?.score >= 85 ? t('Těsně vedle!', 'So close!') : t('Vedle', 'Missed');
   return <div className="spin-game" data-phase={playing ? 'playing' : result ? 'stopped' : 'idle'} data-hit={result?.hit}>
@@ -191,6 +216,7 @@ function OrbitalScene({t}) {
         <div className="orbital-glow"/>
         <div className="spin-track"><span className="spin-target"/><span className="spin-hand"/></div>
         <div className="orbital-core"><span>Kolman_Robert</span></div>
+        {perfect && <SpinCelebration/>}
       </div>
       <span className="orbit-label orbit-label-top">
         <span className="spin-idle">&lt;/&gt; idea.begin()</span>
