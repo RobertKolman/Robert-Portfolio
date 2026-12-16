@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {initialLanguage, saveLanguage} from './language.js';
+import {spinFrame} from './spin.js';
 import './style.css';
 
 const LINKEDIN = 'https://www.linkedin.com/in/robert-kolman-448a0338/';
@@ -123,15 +124,100 @@ function App() {
 }
 
 function OrbitalScene({t}) {
-  const scene=useRef(null);
-  const [rotation,setRotation]=useState(0);
-  function move(event){if(matchMedia('(prefers-reduced-motion: reduce)').matches||event.pointerType==='touch')return; const rect=event.currentTarget.getBoundingClientRect();event.currentTarget.style.setProperty('--tilt-x',`${((event.clientY-rect.top)/rect.height-.5)*-10}deg`);event.currentTarget.style.setProperty('--tilt-y',`${((event.clientX-rect.left)/rect.width-.5)*10}deg`);}
-  function reset(){scene.current?.style.setProperty('--tilt-x','0deg');scene.current?.style.setProperty('--tilt-y','0deg');}
-  return <div ref={scene} className="orbital-scene" onPointerMove={move} onPointerLeave={reset} style={{'--spin':`${rotation}deg`}}>
-    <div className="scene-grid" aria-hidden="true"/><span className="coordinate coordinate-top">49° N / 18° E</span><span className="coordinate coordinate-bottom">const possibilities = Infinity;</span>
-    <div className="orbital-assembly" aria-hidden="true"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="orbit orbit-c"/><div className="orbital-glow"/><div className="orbital-core"><span>Kolman<span>_</span>Robert</span></div><div className="orbit-node"/></div>
-    <span className="orbit-label orbit-label-top"><span>&lt;/&gt;</span> {t('idea.begin()','idea.begin()')}</span><span className="orbit-label orbit-label-bottom"><Icon name="check"/> {t('detail matters','detail matters')}</span>
-    <button className="orbit-play" type="button" onClick={()=>setRotation(rotation+90)} aria-label={t('Otočit interaktivní objekt','Rotate the interactive object')}><span aria-hidden="true">✳</span> {t('Trochu to roztočit','A little twist')}</button>
+  const scene = useRef(null);
+  const opacityReadout = useRef(null);
+  const angleReadout = useRef(null);
+  const animation = useRef(null);
+  const lastFrame = useRef(spinFrame(0));
+  const [playing, setPlaying] = useState(false);
+  const [result, setResult] = useState(null);
+  const [best, setBest] = useState(0);
+
+  useEffect(() => () => cancelAnimationFrame(animation.current), []);
+
+  function draw(turns) {
+    const frame = spinFrame(turns);
+    lastFrame.current = frame;
+    scene.current.style.setProperty('--angle', frame.angle + 'deg');
+    scene.current.style.setProperty('--word-opacity', frame.opacity);
+    angleReadout.current.textContent = frame.angleError + '°';
+    opacityReadout.current.textContent = frame.opacityPercent + '%';
+  }
+
+  function toggleGame() {
+    if (animation.current !== null) {
+      cancelAnimationFrame(animation.current);
+      animation.current = null;
+      // Score exactly the frame the visitor saw, even on a slower device.
+      const stopped = lastFrame.current;
+      setPlaying(false);
+      setResult(stopped);
+      setBest(previous => Math.max(previous, stopped.score));
+      return;
+    }
+    resetTilt();
+    setResult(null);
+    setPlaying(true);
+    draw(0);
+    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 5000 : 2800;
+    const start = performance.now();
+    function animate(now) {
+      draw(Math.max(0, now - start) / duration);
+      animation.current = requestAnimationFrame(animate);
+    }
+    animation.current = requestAnimationFrame(animate);
+  }
+
+  function move(event) {
+    if (playing || result || event.pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty('--tilt-x', ((event.clientY - rect.top) / rect.height - .5) * -10 + 'deg');
+    event.currentTarget.style.setProperty('--tilt-y', ((event.clientX - rect.left) / rect.width - .5) * 10 + 'deg');
+  }
+  function resetTilt() {
+    scene.current?.style.setProperty('--tilt-x', '0deg');
+    scene.current?.style.setProperty('--tilt-y', '0deg');
+  }
+
+  const prompt = t('Tref 0° při plné viditelnosti textu.', 'Aim for 0° and full opacity.');
+  const verdict = result?.early ? t('Příliš brzy', 'Too soon') :
+    result?.hit ? t('Trefa!', 'Spot on!') :
+    result?.score >= 85 ? t('Těsně vedle!', 'So close!') : t('Vedle', 'Missed');
+  return <div className="spin-game" data-phase={playing ? 'playing' : result ? 'stopped' : 'idle'} data-hit={result?.hit}>
+    <div ref={scene} className="orbital-scene" onPointerMove={move} onPointerLeave={resetTilt} aria-hidden="true">
+      <span className="coordinate coordinate-top">49° N / 18° E</span>
+      <div className="orbital-assembly">
+        <div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="orbit orbit-c"/>
+        <div className="orbital-glow"/>
+        <div className="spin-track"><span className="spin-target"/><span className="spin-hand"/></div>
+        <div className="orbital-core"><span>Kolman_Robert</span></div>
+      </div>
+      <span className="orbit-label orbit-label-top">
+        <span className="spin-idle">&lt;/&gt; idea.begin()</span>
+        <span className="spin-stat">{t('Úhel', 'Angle')} <b ref={angleReadout}>0°</b></span>
+      </span>
+      <span className="orbit-label orbit-label-bottom">
+        <span className="spin-idle"><Icon name="check"/> detail matters</span>
+        <span className="spin-stat">{t('Viditelnost', 'Opacity')} <b ref={opacityReadout}>100%</b></span>
+      </span>
+    </div>
+    <div className="spin-controls">
+      <button className="orbit-play" type="button" onClick={toggleGame} aria-describedby="spin-hint">
+        <span className={playing ? 'spin-stop' : 'spin-symbol'} aria-hidden="true">{!playing && '✳'}</span>
+        {playing ? t('Zastavit', 'Stop') : result ? t('Zkusit znovu', 'Try again') : t('Trochu si pohrát', 'Give it a spin')}
+      </button>
+      <div className="spin-feedback" id="spin-hint" role="status" aria-atomic="true">
+        {result ? <>
+          <strong>{verdict} · {result.score}/100</strong>
+          <span>{result.early ? t('Počkej aspoň půl otáčky.', 'Wait at least half a turn.') :
+            t('Rekord', 'Best') + ' ' + best + '/100'}</span>
+          <span className="sr-only">{t('Odchylka', 'Angle error')} {result.angleError}°, {t('viditelnost textu', 'text opacity')} {result.opacityPercent}%</span>
+        </> : <>
+          <strong>{playing ? t('Zastav na 0° a 100 %.', 'Stop at 0° and 100%.') : prompt}</strong>
+          <span>{playing ? t('Obojí se sejde každou druhou otáčku.', 'Both align every second turn.') : t('Druhým stiskem zastavíš text.', 'Press again to stop the text.')}</span>
+        </>}
+      </div>
+    </div>
   </div>;
 }
 
