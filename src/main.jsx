@@ -209,8 +209,7 @@ function OrbitalScene({t}) {
       <div className="spin-feedback" id="spin-hint" role="status" aria-atomic="true">
         {result ? <>
           <strong>{verdict} · {result.score}/100</strong>
-          <span>{result.early ? t('Počkej aspoň půl otáčky.', 'Wait at least half a turn.') :
-            t('Rekord', 'Best') + ' ' + best + '/100'}</span>
+          <span>{t('Rekord', 'Best')} {best}/100{result.early && t(' · Počkej aspoň půl otáčky.', ' · Wait at least half a turn.')}</span>
           <span className="sr-only">{t('Odchylka', 'Angle error')} {result.angleError}°, {t('viditelnost textu', 'text opacity')} {result.opacityPercent}%</span>
         </> : <>
           <strong>{playing ? t('Zastav na 0° a 100 %.', 'Stop at 0° and 100%.') : prompt}</strong>

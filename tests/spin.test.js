@@ -7,6 +7,16 @@ test('instant stop cannot win, even when everything still lines up', () => {
   assert.equal(spinFrame(0).hit, false);
 });
 
+test('the return to zero takes the shorter arc on either side of the target', () => {
+  const before = spinFrame(1.875);
+  const after = spinFrame(2.125);
+  assert.equal(before.angle, -45);
+  assert.equal(after.angle, 45);
+  assert.equal(before.angleError, 45);
+  assert.equal(after.angleError, 45);
+  assert.equal(before.score, after.score);
+});
+
 test('the wordmark fades out completely and returns without leaving the opacity range', () => {
   assert.equal(spinFrame(0).opacity, 1);
   for (const turns of [1 / 3, 1, 5 / 3]) {
