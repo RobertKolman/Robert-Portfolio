@@ -130,8 +130,8 @@ function OrbitalScene({t}) {
   return <div ref={scene} className="orbital-scene" onPointerMove={move} onPointerLeave={reset} style={{'--spin':`${rotation}deg`}}>
     <div className="scene-grid" aria-hidden="true"/><span className="coordinate coordinate-top">49° N / 18° E</span><span className="coordinate coordinate-bottom">const possibilities = Infinity;</span>
     <div className="orbital-assembly" aria-hidden="true"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="orbit orbit-c"/><div className="orbital-glow"/><div className="orbital-core"><span>Kolman<span>_</span>Robert</span></div><div className="orbit-node"/></div>
-    <span className="orbit-label orbit-label-top"><span>&lt;/&gt;</span> {t('nápad.begin()','idea.begin()')}</span><span className="orbit-label orbit-label-bottom"><Icon name="check"/> {t('detail matters','detail matters')}</span>
-    <button className="orbit-play" type="button" onClick={()=>setRotation(rotation+90)} aria-label={t('Otočit interaktivní objekt','Rotate the interactive object')}><span aria-hidden="true">✳</span> {t('Trochu si pohrát','A little twist')}</button>
+    <span className="orbit-label orbit-label-top"><span>&lt;/&gt;</span> {t('idea.begin()','idea.begin()')}</span><span className="orbit-label orbit-label-bottom"><Icon name="check"/> {t('detail matters','detail matters')}</span>
+    <button className="orbit-play" type="button" onClick={()=>setRotation(rotation+90)} aria-label={t('Otočit interaktivní objekt','Rotate the interactive object')}><span aria-hidden="true">✳</span> {t('Trochu to roztočit','A little twist')}</button>
   </div>;
 }
 
