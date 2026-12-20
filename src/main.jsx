@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {initialLanguage, saveLanguage} from './language.js';
-import {mountPortrait} from './portrait.js';
+import {initialSweep, mountPortrait} from './portrait.js';
 import portraitUrl from './robert-kolman.jpeg?inline';
 import './style.css';
 
@@ -135,7 +135,7 @@ function Portrait({t}) {
     </div>
     <div className="portrait-mixer">
       <button type="button" data-portrait="0">{t('Foto', 'Photo')}</button>
-      <input type="range" min="0" max="100" step="0.1" defaultValue="40"
+      <input type="range" min="0" max="100" step="0.1" defaultValue={initialSweep.from}
         aria-label={t('Podíl znaků ASCII v portrétu', 'Amount of ASCII in the portrait')}/>
       <button type="button" data-portrait="100">ASCII</button>
       <button type="button" className="motion-toggle">
