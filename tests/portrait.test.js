@@ -1,9 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {nextSweepTarget, sweepLevel} from '../src/portrait.js';
+import {initialSweep, nextSweepTarget, sweepLevel} from '../src/portrait.js';
+
+test('the portrait starts at 70% ASCII and reveals the photo before cycling', () => {
+  assert.equal(sweepLevel(initialSweep), 70);
+  assert.ok(sweepLevel({...initialSweep, elapsed: 100}) < 70);
+  assert.equal(sweepLevel({...initialSweep, elapsed: 8000}), 10);
+  assert.equal(nextSweepTarget(initialSweep.to), 90);
+});
 
 test('the portrait sweeps smoothly in both directions without overshooting', () => {
-  for (const [from, to] of [[40, 90], [90, 10], [10, 90]]) {
+  for (const [from, to] of [[10, 90], [90, 10]]) {
     assert.equal(nextSweepTarget(from), to);
     const level = elapsed => sweepLevel({from, to, elapsed, duration: 8000});
     assert.equal(level(0), from);

@@ -4,7 +4,8 @@
  * fixed as the boundary moves between the two print styles.
  */
 const clamp = n => Math.min(1, Math.max(0, n))
-const minimum = 10, maximum = 90, sweepMs = 8000
+const minimum = 10, maximum = 94, sweepMs = 5000
+export const initialSweep = { from: 60, to: minimum, duration: sweepMs, elapsed: 0 }
 
 export function nextSweepTarget(from) {
   return from >= maximum ? minimum : maximum
@@ -64,12 +65,12 @@ export function mountPortrait(block) {
   const code = '{}<>/+-=01:;*[]'
   const toggle = mixer.querySelector('.motion-toggle')
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-  const initial = Number(range.defaultValue)
+  const initial = initialSweep.from
   let cells, traces, cellWidth, cellHeight, origin, size
   let value = initial / 100
   let playing = !reduced.matches
   let inView = true, frame, lastTime
-  let motion = { from: initial, to: nextSweepTarget(initial), duration: sweepMs, elapsed: 0 }
+  let motion = { ...initialSweep }
 
   function prepare() {
     const width = block.getBoundingClientRect().width
